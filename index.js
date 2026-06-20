@@ -4,8 +4,32 @@ import express from 'express';
 import dotenv from 'dotenv'
 import exios from 'axios';
 import {execSync} from 'node:child_process'
+import { DatabaseSync } from 'node:sqlite';
+import { create } from 'node:domain';
 
 
+
+
+
+function createdb(){
+    try{
+
+        const db= new DatabaseSync('./history.db');
+        db.exec(`CREATE TABLE IF NOT EXISTS standup_logs(
+            id INTEGER primary key AUTOINCREMENT,
+            log_date TEXT UNIQUE,
+            structed_json TEXT,
+            final_markdown TEXT,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP )
+            `);
+            console.log("in-memory data base set up :",db);
+            return db;
+        }
+        catch(err){
+            console.error("failed to set up db : ",err);
+            return null;
+        }
+}
 
 function getGitHistory(){
     const excludedFiles = ['package-lock.json', 'yarn.lock', 'pnpm-lock.yaml','node_modules'];
@@ -33,8 +57,14 @@ function getGitHistory(){
     }
 }
 const gitData = getGitHistory();
-console.log("--- CLEANED DATA CAPSULE ---");
-console.log(gitData ? gitData.substring(0, 500) + "..." : "No data found.");
+// console.log("--- CLEANED DATA CAPSULE ---");
+// console.log(gitData ? gitData.substring(0, 500) + "..." : "No data found.");
+const currntDb =createdb();
+// if(currntDb == null){
+//     console.log("failed to create db");
+// }
+
+
 
 
  
