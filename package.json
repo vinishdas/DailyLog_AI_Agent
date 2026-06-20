@@ -1,0 +1,30 @@
+{
+  "name": "dailylog_ai_agent",
+  "version": "1.0.0",
+  "description": "daily code logging AI Agent , that logs all changes and progrees made in a day and give back a summary of the updates in the code base ",
+  "repository": {
+    "type": "git",
+    "url": "git@github-personal:vinishdas/DailyLog_AI_Agent.git"
+  },
+  "license": "ISC",
+  "author": "Vinish",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "@langchain/core": "^1.1.49",
+    "@langchain/openai": "^1.4.7",
+    "axios": "^1.18.0",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "sqlite": "^5.1.1",
+    "sqlite3": "^6.0.1",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/sqlite3": "^3.1.11"
+  }
+}
