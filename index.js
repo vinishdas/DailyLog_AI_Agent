@@ -19,9 +19,11 @@ const StandupAnalysisSchema = z.object({
     }))
 });
 
-async function runDistillationAgent(cleanText) {
+async function runDistillationAgent(cleanText, options = {}) {
+    const { apiKey, model = 'llama-3.3-70b-versatile' } = options;
     const aiBrain = new ChatGroq({
-        model: 'llama-3.3-70b-versatile',
+        apiKey: apiKey,
+        model: model,
         temperature: 0.15 
     });
 
@@ -86,9 +88,11 @@ function getGitHistory(){
 }
 
 
-async function generateStandupMarkdown(structuredJsonData) {
+async function generateStandupMarkdown(structuredJsonData, options = {}) {
+    const { apiKey, model = 'llama-3.3-70b-versatile' } = options;
     const aiBrain = new ChatGroq({ 
-        model: 'llama-3.3-70b-versatile', 
+        apiKey: apiKey,
+        model: model, 
         temperature: 0.3 
     });
 
@@ -103,46 +107,4 @@ async function generateStandupMarkdown(structuredJsonData) {
 }
 
 
-async function main() {
-    console.log("🚀 Running pipeline processing modules...");
-    
-    const rawData = getGitHistory();
-    if (!rawData) {
-        console.log("Pipeline stopped: Nothing to track today.");
-        return;
-    }
-
-    const db = createdb();
-    if (!db) return;
-
-    // Phase 1: Distill Raw Logs to JSON
-    console.log("🧠 Agent A running: Distilling code changes into structured data...");
-    const parsedImpactArray = await runDistillationAgent(rawData);
-
-    // Phase 2: Synthesize JSON to Professional Markdown
-    console.log("✍️ Agent B running: Formatting technical data into corporate Standup Update...");
-    const finalStandupText = await generateStandupMarkdown(parsedImpactArray);
-
-    // Phase 3: Persist Everything to Database Safely
-    const today = new Date().toISOString().split('T')[0];
-    const insertStatement = db.prepare(`
-        INSERT INTO standup_logs (log_date, structured_json, final_markdown)
-        VALUES (?, ?, ?)
-        ON CONFLICT(log_date) DO UPDATE SET 
-            structured_json = excluded.structured_json,
-            final_markdown = excluded.final_markdown
-    `);
-
-    insertStatement.run(today, JSON.stringify(parsedImpactArray), finalStandupText);
-    
-    // 🔥 Phase 4: WRITE DIRECTLY TO A MARKDOWN FILE
-    const filename = `./STANDUP_${today}.md`;
-    try {
-        writeFileSync(filename, finalStandupText, 'utf8');
-        console.log(`\n💾 SUCCESS: Standup update file generated at: ${filename}`);
-    } catch (fsError) {
-        console.error("❌ Failed to write Markdown file to disk:", fsError.message);
-    }
-}
-
-main().catch(console.error);
+export { getGitHistory, runDistillationAgent, generateStandupMarkdown, createdb };
